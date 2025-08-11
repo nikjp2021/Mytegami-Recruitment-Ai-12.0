@@ -1,0 +1,6 @@
+{
+  "name": "MyTegami Recruitment Analyst 4.0",
+  "description": "An advanced AI system for authenticity verification and trustworthy candidate recommendation. This tool analyzes job applications through a rigorous 5-step validation process to detect AI-generated content and provide actionable insights for recruiters.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
