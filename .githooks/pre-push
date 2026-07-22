@@ -1,0 +1,23 @@
+#!/bin/bash
+# Pre-push hook: Safety check before pushing
+
+echo "🔍 Pre-push safety checks..."
+
+# Check if we're force pushing
+for arg in "$@"; do
+    if echo "$arg" | grep -q "\-\-force"; then
+        echo ""
+        echo "🚨 BLOCKED: Force push detected. This is not allowed."
+        echo "Use regular push instead."
+        exit 1
+    fi
+done
+
+# Check if there are uncommitted changes
+if ! git diff-index --quiet HEAD -- 2>/dev/null; then
+    echo ""
+    echo "⚠️  WARNING: You have uncommitted changes."
+    echo "Consider committing them first."
+fi
+
+echo "✅ Pre-push checks passed"

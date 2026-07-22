@@ -1,0 +1,34 @@
+#!/bin/bash
+# Pre-commit hook: Warn if files are being deleted or major docs are being rewritten
+
+# Check for file deletions in staged changes
+DELETED=$(git diff --cached --name-status | grep "^D" | wc -l)
+if [ "$DELETED" -gt 0 ]; then
+    echo ""
+    echo "⚠️  WARNING: $DELETED file(s) are being DELETED in this commit:"
+    git diff --cached --name-status | grep "^D"
+    echo ""
+    echo "If this is intentional, commit with: git commit --no-verify"
+    echo "Otherwise, unstage the deletions with: git reset HEAD <file>"
+    exit 1
+fi
+
+# Check if critical docs are being completely rewritten (not just modified)
+CRITICAL_DOCS="PRODUCT.md GOVERNANCE.md IMPLEMENTATION.md README.md"
+for doc in $CRITICAL_DOCS; do
+    if git diff --cached --name-only | grep -q "^${doc}$"; then
+        # Check if more than 50% of lines changed
+        CHANGES=$(git diff --cached "$doc" | grep "^[+-]" | grep -v "^[+-][+-][+-]" | wc -l)
+        TOTAL=$(git diff --cached "$doc" | grep "^[+-]" | grep -v "^[+-][+-][+-]" | wc -l)
+        if [ "$TOTAL" -gt 20 ] && [ "$CHANGES" -gt "$((TOTAL / 2))" ]; then
+            echo ""
+            echo "⚠️  WARNING: $doc has major changes ($CHANGES lines changed)"
+            echo "This may overwrite existing documentation."
+            echo ""
+            echo "If this is intentional, commit with: git commit --no-verify"
+            exit 1
+        fi
+    fi
+done
+
+echo "✅ Pre-commit checks passed"

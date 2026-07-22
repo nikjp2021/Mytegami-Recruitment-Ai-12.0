@@ -145,12 +145,12 @@ const step5Schema = {
 
 async function runStep<T>(prompt: string, schema: object, useSearch: boolean = false): Promise<{data: T, groundingChunks?: GroundingChunk[]}> {
     const response: GenerateContentResponse = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: prompt,
         config: {
             ...(useSearch 
                 ? { tools: [{ googleSearch: {} }] }
-                : { responseMimeType: "application/json", responseSchema: schema }
+                : { responseMimeType: "application/json", responseJsonSchema: schema }
             )
         },
     });
